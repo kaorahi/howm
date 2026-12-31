@@ -122,11 +122,16 @@ STRING should be given if the last search was by `string-match' on STRING."
          (progn
            ,@body)
        (when howm-message-time
-         (message "%s (%s: %.2f sec)"
-                  (or (current-message) "")
-                  ,name
-                  (howm-time-difference-second (current-time)
-                                               howm-message-time-0))))))
+         (let ((howm-message-time-d (howm-time-difference-second (current-time)
+                                                                 howm-message-time-0))
+               (howm-message-time-threshold (if (numberp howm-message-time)
+                                                howm-message-time
+                                              -1)))
+           (when (>= howm-message-time-d howm-message-time-threshold)
+             (message "%s (%s: %.2f sec)"
+                      (or (current-message) "")
+                      ,name
+                      howm-message-time-d)))))))
 ;; (defun howm-message-time-from (ti0)
 ;;   (when howm-message-time
 ;;     (let ((ti1 (current-time)))

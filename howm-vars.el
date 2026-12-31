@@ -722,8 +722,12 @@ Related: `howm-list-prefer-word', `howm-check-word-break'."
   :group 'howm-search)
 
 (defcustom howm-message-time nil
-  "*Non nil if search etc. should show took time."
-  :type 'boolean
+  "*Control reporting of elapsed time for searches etc.  If nil, never
+report elapsed time; if t, always report it.  If a number, report
+elapsed time only when it is at least that value in seconds."
+  :type '(radio (const :tag "Never" nil)
+                (const :tag "Always" t)
+                (number :tag "Minimum elapsed time (seconds)"))
   :group 'howm-devel
   :group 'howm-search)
 
