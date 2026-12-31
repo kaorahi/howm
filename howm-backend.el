@@ -431,9 +431,54 @@ ssearch: ")
   "Call grep and parse its result.
 \\='((file line-number line) (file line-number line) ...)
 "
-  (if (howm-grep-multi-p)
-      (howm-real-grep-multi str file-list fixed-p force-case-fold)
-    (howm-real-grep-single str file-list fixed-p force-case-fold)))
+  (let ((grep-command (or (and fixed-p howm-view-fgrep-command)
+                          (howm-grep-command)))
+        (parsed (if (howm-grep-multi-p)
+                    (howm-real-grep-multi str file-list fixed-p force-case-fold)
+                  (howm-real-grep-single str file-list fixed-p force-case-fold))))
+    (if (member (file-name-base grep-command) howm-stable-grep-commands)
+        parsed
+      (howm-message-time "grep-reordering"
+        (howm-stabilize-grep-file-order parsed file-list)))))
+
+(defcustom howm-stable-grep-commands '("grep" "egrep" "fgrep")
+  "List of grep-like commands whose results need no reordering because
+their output preserves the order of input files.  Set this to nil to
+force reordering of `howm-real-grep' results."
+  :type '(radio (const :tag "Force reordering after grep" nil)
+                (repeat :tag "Skip reordering for these commands" string))
+  :group 'howm-grep
+  :group 'howm-efficiency)
+
+(defun howm-stabilize-grep-file-order (parsed file-list)
+  "Reorder PARSED according to FILE-LIST, breaking ties by file path.
+PARSED is a list of non-nil results from `howm-grep-parse-line', each
+of the form (FILE LINE-NUMBER CONTENT).  This function exists because
+modern grep-like tools such as ripgrep may return results in an
+unpredictable file order due to parallel searching."
+  ;; FIXME: On Windows, if we want to fully support case-insensitive
+  ;; file names, we may need to use (file-truename file) as hash keys.
+  ;; On macOS, we may also run into issues with Unicode normalization.
+  (let ((positions (make-hash-table :test 'equal)))
+    (cl-loop for file in (howm-expand-file-names file-list)
+             for i from 0
+             do (unless (gethash file positions)
+                  (puthash file i positions)))
+    (let ((groups (seq-group-by #'car parsed))
+          (evaluator (lambda (group)
+                       (let* ((expanded-path (howm-expand-single-file-name (car group)))
+                              (rank (cl-loop for path = expanded-path then parent
+                                             for parent = (directory-file-name
+                                                           (file-name-directory path))
+                                             minimize (or (gethash path positions)
+                                                          howm-infinity)
+                                             until (equal path parent))))
+                         (cons rank expanded-path))))
+          (comparer (lambda (a b)
+                      (if (= (car a) (car b))
+                          (string-lessp (cdr a) (cdr b))
+                        (< (car a) (car b))))))
+      (cl-mapcan #'cdr (howm-sort evaluator comparer groups)))))
 
 (defun howm-grep-multi-p ()
   howm-view-grep-file-stdin-option)

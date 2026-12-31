@@ -42,6 +42,7 @@
 
 (require 'easy-mmode)
 (require 'font-lock)
+(require 'seq)
 
 ;;; [1] cl
 

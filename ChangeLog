@@ -1,3 +1,11 @@
+2026-12-30  HIRAOKA Kazuyuki  <kakkokakko@gmail.com>
+
+	* howm-backend.el (howm-stabilize-grep-file-order)
+	(howm-stable-grep-commands, howm-real-grep):
+	fix sort orders with ripgrep etc.
+	thx > Pere Quintana san (@bitic)
+	https://github.com/kaorahi/howm/issues/100
+
 2026-07-26  HIRAOKA Kazuyuki  <kakkokakko@gmail.com>
 
 	* howm-common.el (howm-encode-time, howm-time-difference-second):

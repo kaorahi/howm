@@ -83,8 +83,11 @@ The objects removed are those matching
 ;; (defun howm-abbreviate-file-name-p () howm-abbreviate-file-name)
 
 (defun howm-expand-file-names (file-list)
-  (mapcar (lambda (f) (directory-file-name (expand-file-name f)))
+  (mapcar #'howm-expand-single-file-name
           file-list))
+
+(defun howm-expand-single-file-name (f)
+  (directory-file-name (expand-file-name f)))
 
 (defun howm-insert-file-contents (file)
   (insert-file-contents file nil nil howm-view-contents-limit))
