@@ -464,7 +464,7 @@ unpredictable file order due to parallel searching."
              for i from 0
              do (unless (gethash file positions)
                   (puthash file i positions)))
-    (let ((groups (seq-group-by #'car parsed))
+    (let ((groups (howm-destructive-seq-group-by #'car parsed))
           (evaluator (lambda (group)
                        (let* ((expanded-path (howm-expand-single-file-name (car group)))
                               (rank (cl-loop for path = expanded-path then parent
@@ -479,6 +479,48 @@ unpredictable file order due to parallel searching."
                           (string-lessp (cdr a) (cdr b))
                         (< (car a) (car b))))))
       (cl-mapcan #'cdr (howm-sort evaluator comparer groups)))))
+
+(defcustom howm-test-efficient-grep-reordering-261230a nil
+  "Whether to test an experimental version of grep result reordering.
+When non-nil, use an experimental, more efficient implementation of
+`seq-group-by' in grep result reordering.
+
+This option applies only when using an external grep command not listed
+in `howm-stable-grep-commands'.  If you are willing to help test it,
+set this to non-nil and report any issues on GitHub.
+
+This option will be removed once the implementation is proven stable
+and officially adopted."
+  :type 'boolean
+  :group 'howm-efficiency)
+
+(defun howm-destructive-seq-group-by (function sequence)
+  ;; Temporary switch until we officially adopt the new implementation.
+  (if howm-test-efficient-grep-reordering-261230a
+      (howm-destructive-seq-group-by-sub function sequence)
+    (seq-group-by function sequence)))
+
+(defun howm-destructive-seq-group-by-sub (function sequence)
+  "Hash-based version of `seq-group-by' for efficiency.
+Apply FUNCTION to each element of SEQUENCE.
+Separate the elements of SEQUENCE into an alist using the results as
+keys.  Keys are compared using `equal'.
+SEQUENCE may be modified destructively."
+  ;; (seq-group-by #'car '((a 1) (b 2) (a 3) (c 4)))
+  ;; ==> ((b (b 2)) (a (a 1) (a 3)) (c (c 4)))
+  ;; (howm-destructive-seq-group-by #'car '((a 1) (b 2) (a 3) (c 4)))
+  ;; ==> ((b (b 2)) (a (a 1) (a 3)) (c (c 4)))
+  (let ((table (make-hash-table :test 'equal))
+        groups)
+    (seq-doseq (elt (nreverse sequence))  ;; destructive! (for efficiency)
+      (let* ((key (funcall function elt))
+             (cell (gethash key table)))
+        (if cell
+            (push elt (cdr cell))
+          (setq cell (list key elt))
+          (puthash key cell table)
+          (push cell groups))))
+    groups))
 
 (defun howm-grep-multi-p ()
   howm-view-grep-file-stdin-option)
