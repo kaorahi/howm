@@ -1,6 +1,6 @@
 ;;; -*- lexical-binding: nil; -*-
 ;;; howm-lang-en.el --- Wiki-like note-taking tool
-;;; Copyright (C) 2005-2026
+;;; Copyright (C) 2005-2027
 ;;;   HIRAOKA Kazuyuki <kakkokakko@gmail.com>
 ;;;
 ;;; This program is free software; you can redistribute it and/or modify

@@ -2,6 +2,8 @@
 
 	* update autotools
 
+	* howm.el.in: update copyright years
+
 2026-12-30  HIRAOKA Kazuyuki  <kakkokakko@gmail.com>
 
 	* howm-backend.el (howm-stabilize-grep-file-order)
