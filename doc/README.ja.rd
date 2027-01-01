@@ -923,6 +923,12 @@ Emacs で断片的なメモをどんどんとるための環境です.
 
 thx > patch・改良案・指摘をくださった皆様
 
+* リリース版 howm-1.5.7 [2027-01-01]
+  * emacs-32.0.50 でのエラーを修正.
+    thx > @kobarity san
+  * ripgrep 等でのソート順の不具合を修正.
+    thx > Pere Quintana san (@bitic)
+
 * リリース版 howm-1.5.6 [2026-01-01]
   * 「最近のメモ一覧」を高速化.
   * キーワードでの絞り込みの際にワードマッチを要求する設定を追加.
@@ -1336,7 +1342,7 @@ thx > patch・改良案・指摘をくださった皆様
 
 === アドレス
 
-* 最新版: ((<URL:https://howm.osdn.jp/>))
+* 最新版: ((<URL:https://github.com/kaorahi/howm>))
 * 連絡先: email アドレスはソースファイル冒頭を参照ください
 
 =end
