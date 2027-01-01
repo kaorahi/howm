@@ -1,5 +1,7 @@
 2027-01-01  HIRAOKA Kazuyuki  <kakkokakko@gmail.com>
 
+	* configure.ac: version 1.5.7
+
 	* update autotools
 
 	* howm.el.in: update copyright years
